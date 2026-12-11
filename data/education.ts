@@ -32,7 +32,7 @@ export const educationList: EducationItem[] = [
   },
   {
     id: "tech-vision",
-    degree: "Professional Diploma in Web Designing & Development",
+    degree: "Web Designing & Development Certification",
     institution: "Tech Vision Institute",
     period: "Completed Professional Training",
     year: "2017 - 2018",

@@ -1,6 +1,31 @@
 import type { Metadata } from 'next';
+import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { personalInfo } from '@/data/personal';
+import SmoothScrollProvider from '@/components/SmoothScrollProvider';
+import CustomCursor from '@/components/CustomCursor';
+import ScrollProgress from '@/components/ScrollProgress';
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: `${personalInfo.name} | ${personalInfo.title} (8.5+ Yrs Exp)`,
@@ -61,7 +86,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Structured JSON-LD schema for Person & Developer
   const personJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -95,7 +119,11 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`dark ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           type="application/ld+json"
@@ -106,12 +134,13 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  const storedTheme = localStorage.getItem('theme');
-                  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
-                    document.documentElement.classList.add('dark');
-                  } else {
+                  var storedTheme = localStorage.getItem('theme');
+                  if (storedTheme === 'light') {
                     document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.add('light');
+                  } else {
+                    document.documentElement.classList.add('dark');
+                    document.documentElement.classList.remove('light');
                   }
                 } catch (e) {}
               })();
@@ -119,8 +148,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-slate-50 text-slate-900 dark:bg-[#080c14] dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
-        {children}
+      <body className="bg-[#F6F7FB] text-[#090B10] dark:bg-[#08090D] dark:text-[#F5F5F7] antialiased selection:bg-[#4F6BFF] selection:text-white">
+        <SmoothScrollProvider>
+          <ScrollProgress />
+          <CustomCursor />
+          {children}
+        </SmoothScrollProvider>
       </body>
     </html>
   );

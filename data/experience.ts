@@ -18,7 +18,6 @@ export const experiences: ExperienceItem[] = [
     id: "rk-jewellers-2024",
     role: "Sr. Web Developer",
     company: "RK Jewellers",
-    affiliation: "on behalf of Kaka Overseas Limited",
     period: "Apr 2024 – Present",
     startDate: "2024-04",
     endDate: "Present",

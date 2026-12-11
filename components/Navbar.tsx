@@ -2,43 +2,46 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import MagneticButton from './MagneticButton';
 import { personalInfo } from '@/data/personal';
 
 const NAV_LINKS = [
   { name: 'About', href: '#about' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Projects', href: '#projects' },
+  { name: 'Stack', href: '#skills' },
+  { name: 'Work', href: '#projects' },
+  { name: 'Journey', href: '#experience' },
   { name: 'Services', href: '#services' },
-  { name: 'Education', href: '#education' },
   { name: 'Contact', href: '#contact' },
 ];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('about');
+  const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 36);
 
-      // Section spy
-      const sections = ['about', 'experience', 'projects', 'services', 'education', 'contact'];
+      const sections = ['about', 'skills', 'projects', 'experience', 'services', 'education', 'contact'];
+      let current = '';
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 200 && rect.bottom >= 200) {
-            setActiveSection(section);
+          if (rect.top <= 240 && rect.bottom >= 140) {
+            current = section;
             break;
           }
         }
       }
+      setActiveSection(current);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -46,46 +49,47 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'py-3 bg-white/80 dark:bg-[#080c14]/85 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/80 shadow-lg shadow-black/5 dark:shadow-black/20'
+          ? 'py-3 bg-[#F6F7FB]/85 dark:bg-[#08090D]/80 backdrop-blur-xl border-b hairline-border'
           : 'py-5 bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
+        <div className="flex items-center justify-between gap-4">
+          {/* Minimal Brand Signature */}
           <Link
             href="#"
             className="flex items-center gap-3 group focus:outline-none"
             aria-label="Suraj Sharma Portfolio Home"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 p-[2px] shadow-md shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-shadow">
-              <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center font-mono font-bold text-white text-sm">
-                SS
-              </div>
+            <div className="w-9 h-9 rounded-full border hairline-border bg-white dark:bg-[#10121A] flex items-center justify-center font-display font-bold text-xs tracking-tight text-zinc-950 dark:text-[#F5F5F7] group-hover:border-[#4F6BFF] transition-colors">
+              SS
             </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg flex items-center gap-1.5">
+            <div className="hidden sm:flex flex-col">
+              <span className="font-display font-semibold text-sm tracking-tight text-zinc-950 dark:text-[#F5F5F7]">
                 {personalInfo.name}
-                <span className="hidden sm:inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Available for projects" />
               </span>
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tracking-wider uppercase">
-                Full Stack • MEAN
+              <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-500 dark:text-[#A1A1AA]">
+                Full Stack · New Delhi
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-1.5 rounded-full backdrop-blur-md">
+          {/* Floating Pill Navigation */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/75 dark:bg-[#10121A]/80 border hairline-border backdrop-blur-xl"
+          >
             {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.href.substring(1);
+              const sectionId = link.href.substring(1);
+              const isActive = activeSection === sectionId;
               return (
                 <a
                   key={link.name}
                   href={link.href}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors duration-200 ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/50'
+                      ? 'text-white bg-[#4F6BFF]'
+                      : 'text-zinc-600 dark:text-[#A1A1AA] hover:text-zinc-950 dark:hover:text-white'
                   }`}
                 >
                   {link.name}
@@ -94,62 +98,71 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right Action Buttons */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Right Action Controls */}
+          <div className="hidden md:flex items-center gap-2.5">
             <ThemeToggle />
-            <a
-              href="#contact"
-              className="relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-md shadow-blue-600/25 hover:shadow-blue-600/40 transition-all duration-200 active:scale-95"
-            >
-              <span>Hire Me</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+            <MagneticButton strength={0.22}>
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-display font-semibold text-white bg-[#4F6BFF] hover:bg-[#3f5cf5] transition-colors shadow-md shadow-[#4F6BFF]/20"
+              >
+                <span>Let&apos;s Talk</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </MagneticButton>
           </div>
 
-          {/* Mobile Menu & Theme Toggle */}
+          {/* Mobile Controls */}
           <div className="flex md:hidden items-center gap-2">
             <ThemeToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="p-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-9 h-9 flex items-center justify-center rounded-full border hairline-border bg-white/80 dark:bg-[#10121A] text-zinc-900 dark:text-[#F5F5F7]"
               aria-label="Toggle navigation menu"
               aria-expanded={isOpen}
             >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {isOpen && (
-        <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0b101c]/95 backdrop-blur-xl px-4 pt-4 pb-6 shadow-2xl animate-in fade-in slide-in-from-top-4 duration-200">
-          <nav className="flex flex-col gap-1.5">
-            {NAV_LINKS.map((link) => (
+      {/* Animated Mobile Navigation Overlay */}
+      <div
+        className={`md:hidden overflow-hidden transition-all duration-300 ease-out ${
+          isOpen ? 'max-h-[460px] opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="mt-3 mx-4 rounded-2xl border hairline-border bg-white/95 dark:bg-[#10121A]/95 backdrop-blur-xl p-4 shadow-2xl">
+          <nav className="flex flex-col divide-y hairline-border">
+            {NAV_LINKS.map((link, idx) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={() => setIsOpen(false)}
-                className="px-4 py-3 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800/60 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-between"
+                className="py-3.5 px-2 flex items-center justify-between text-sm font-display font-medium text-zinc-800 dark:text-[#F5F5F7] hover:text-[#4F6BFF] transition-colors"
               >
-                <span>{link.name}</span>
-                <span className="text-xs text-slate-400 font-mono">→</span>
+                <span className="flex items-center gap-3">
+                  <span className="font-mono text-[10px] text-zinc-400">
+                    0{idx + 1}
+                  </span>
+                  <span>{link.name}</span>
+                </span>
+                <ArrowUpRight className="w-4 h-4 opacity-50" />
               </a>
             ))}
-            <div className="pt-3 mt-2 border-t border-slate-200 dark:border-slate-800">
-              <a
-                href="#contact"
-                onClick={() => setIsOpen(false)}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-600/30 text-center"
-              >
-                <span>Discuss a Project</span>
-                <Sparkles className="w-4 h-4 text-amber-300" />
-              </a>
-            </div>
           </nav>
+          <a
+            href="#contact"
+            onClick={() => setIsOpen(false)}
+            className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full text-xs font-display font-semibold text-white bg-[#4F6BFF]"
+          >
+            <span>Start a Conversation</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
         </div>
-      )}
+      </div>
     </header>
   );
 }

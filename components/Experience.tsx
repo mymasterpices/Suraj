@@ -1,141 +1,171 @@
 'use client';
 
-import React from 'react';
-import {
-  Briefcase,
-  Calendar,
-  MapPin,
-  Sparkles,
-  CheckCircle2,
-  Building,
-} from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Building2, Calendar, CheckCircle2 } from 'lucide-react';
 import { experiences } from '@/data/experience';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Experience() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const lineFillRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const prefersReducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      if (prefersReducedMotion) return;
+
+      if (lineFillRef.current) {
+        gsap.fromTo(
+          lineFillRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            transformOrigin: 'top center',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 60%',
+              end: 'bottom 80%',
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      gsap.utils.toArray<HTMLElement>('.exp-item').forEach((item) => {
+        gsap.from(item, {
+          y: 36,
+          opacity: 0,
+          duration: 0.85,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: item,
+            start: 'top 82%',
+            once: true,
+          },
+        });
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="experience" className="py-20 bg-slate-100/50 dark:bg-slate-900/30 border-y border-slate-200/60 dark:border-slate-800/60">
+    <section
+      ref={sectionRef}
+      id="experience"
+      className="py-24 sm:py-32 relative border-b hairline-border"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-mono font-medium mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>02 // CAREER MILESTONES</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left Sticky Editorial Header (4 cols) */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
+            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#4F6BFF] dark:text-[#22D3EE]">
+              04 / Professional Journey
+            </span>
+            <h2 className="font-display font-bold tracking-[-0.03em] leading-[1.06] text-3xl sm:text-5xl text-zinc-950 dark:text-[#F5F5F7]">
+              8.5+ years in{' '}
+              <span className="text-gradient-accent">production.</span>
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-600 dark:text-[#A1A1AA] leading-relaxed">
+              From WordPress and HTML slicing beginnings to leading senior MEAN stack modernization, luxury Shopify Remix apps, and AI workflow automation.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Work Experience &amp; <span className="text-gradient">Leadership Roles</span>
-          </h2>
-          <p className="mt-4 text-base text-slate-600 dark:text-slate-300">
-            A progressive journey of 8.5+ years scaling web infrastructure, leading front-end teams, and driving enterprise digital transformations.
-          </p>
-        </div>
 
-        {/* Vertical Timeline */}
-        <div className="relative max-w-4xl mx-auto">
-          {/* Central vertical line */}
-          <div
-            className="absolute left-4 md:left-1/2 top-4 bottom-4 -translate-x-1/2 w-0.5 bg-gradient-to-b from-blue-500 via-indigo-500 to-slate-700/30"
-            aria-hidden="true"
-          />
+          {/* Right Scroll-Driven Timeline (8 cols) */}
+          <div className="lg:col-span-8 relative pl-7 sm:pl-10">
+            {/* Background Hairline Track */}
+            <div
+              className="absolute left-1.5 sm:left-2 top-2 bottom-4 w-[1px] bg-zinc-300 dark:bg-white/10"
+              aria-hidden="true"
+            />
+            {/* Animated GSAP Scroll Progress Fill */}
+            <div
+              ref={lineFillRef}
+              className="absolute left-1.5 sm:left-2 top-2 bottom-4 w-[2px] -translate-x-[0.5px] bg-gradient-to-b from-[#4F6BFF] via-[#7C3AED] to-[#22D3EE]"
+              aria-hidden="true"
+            />
 
-          <div className="space-y-12">
-            {experiences.map((exp, index) => {
-              const isEven = index % 2 === 0;
-              return (
-                <div
+            <div className="space-y-12">
+              {experiences.map((exp) => (
+                <article
                   key={exp.id}
-                  className={`relative flex flex-col md:flex-row items-start ${
-                    isEven ? 'md:flex-row-reverse' : ''
-                  }`}
+                  className="exp-item relative pb-12 border-b hairline-border last:border-b-0 last:pb-0"
                 >
-                  {/* Timeline node icon */}
-                  <div className="absolute left-4 md:left-1/2 -translate-x-1/2 top-1.5 z-10 flex items-center justify-center">
-                    <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300 hover:scale-110 ${
-                        exp.isCurrent
-                          ? 'bg-blue-600 text-white ring-4 ring-blue-500/30'
-                          : 'bg-slate-800 text-slate-300 border border-slate-700'
-                      }`}
-                    >
-                      <Briefcase className="w-4 h-4" />
-                    </div>
-                  </div>
-
-                  {/* Content card */}
-                  <div
-                    className={`ml-12 md:ml-0 md:w-1/2 ${
-                      isEven ? 'md:pl-10' : 'md:pr-10'
+                  {/* Timeline Node */}
+                  <span
+                    className={`absolute -left-[27px] sm:-left-[37px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${
+                      exp.isCurrent
+                        ? 'bg-[#4F6BFF] border-[#22D3EE] shadow-[0_0_16px_rgba(79,107,255,0.7)]'
+                        : 'bg-[#08090D] border-zinc-500 dark:border-zinc-400'
                     }`}
-                  >
-                    <div
-                      className={`rounded-2xl p-6 bg-white dark:bg-slate-900/90 border transition-all duration-300 hover:shadow-xl ${
-                        exp.isCurrent
-                          ? 'border-blue-500/50 shadow-md shadow-blue-500/5'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-blue-500/30'
-                      }`}
-                    >
-                      {/* Top Meta info */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-blue-600 dark:text-blue-400">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {exp.period}
-                        </span>
-                        {exp.isCurrent && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono uppercase bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
-                            Current Role
-                          </span>
-                        )}
-                      </div>
+                    aria-hidden="true"
+                  />
 
-                      {/* Role & Company */}
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                        {exp.role}
-                      </h3>
-                      <div className="text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 mt-0.5">
-                        <Building className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{exp.company}</span>
-                        {exp.affiliation && (
-                          <span className="text-xs text-slate-500 dark:text-slate-400">
-                            ({exp.affiliation})
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Summary */}
-                      <p className="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {exp.summary}
-                      </p>
-
-                      {/* Bullet Highlights */}
-                      <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                        {exp.highlights.map((h, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
-                            <span>{h}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Tech Stack Tags */}
-                      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap gap-1.5">
-                        {exp.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                    </div>
+                  {/* Period & Current Badge */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="inline-flex items-center gap-2 font-mono text-xs text-[#4F6BFF] dark:text-[#22D3EE]">
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>{exp.period}</span>
+                    </span>
+                    {exp.isCurrent && (
+                      <span className="px-2.5 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                        Current Role
+                      </span>
+                    )}
                   </div>
-                </div>
-              );
-            })}
+
+                  {/* Role & Company */}
+                  <h3 className="font-display font-bold text-xl sm:text-2xl text-zinc-950 dark:text-[#F5F5F7]">
+                    {exp.role}
+                  </h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 font-medium">
+                    <Building2 className="w-4 h-4 text-zinc-400 shrink-0" />
+                    <span>{exp.company}</span>
+                    {exp.affiliation && (
+                      <span className="text-xs font-normal text-zinc-500 dark:text-[#A1A1AA]">
+                        ({exp.affiliation})
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Summary */}
+                  <p className="mt-4 text-sm sm:text-base text-zinc-600 dark:text-[#A1A1AA] leading-relaxed">
+                    {exp.summary}
+                  </p>
+
+                  {/* Responsibilities */}
+                  <ul className="mt-5 space-y-2.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">
+                    {exp.highlights.map((h, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-[#4F6BFF] shrink-0 mt-0.5" />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Stack Pills */}
+                  <div className="mt-6 flex flex-wrap gap-1.5">
+                    {exp.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2.5 py-1 rounded-full font-mono text-[11px] bg-zinc-200/70 dark:bg-white/[0.04] border hairline-border text-zinc-700 dark:text-zinc-300"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
-
       </div>
     </section>
   );
